@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/colaclothes/static/css/main.81bb366b.css",
-    "main.js": "/colaclothes/static/js/main.119b38d9.js",
+    "main.css": "/colaclothes/static/css/main.f520c3f6.css",
+    "main.js": "/colaclothes/static/js/main.127f2ceb.js",
     "index.html": "/colaclothes/index.html",
-    "main.81bb366b.css.map": "/colaclothes/static/css/main.81bb366b.css.map",
-    "main.119b38d9.js.map": "/colaclothes/static/js/main.119b38d9.js.map"
+    "main.f520c3f6.css.map": "/colaclothes/static/css/main.f520c3f6.css.map",
+    "main.127f2ceb.js.map": "/colaclothes/static/js/main.127f2ceb.js.map"
   },
   "entrypoints": [
-    "static/css/main.81bb366b.css",
-    "static/js/main.119b38d9.js"
+    "static/css/main.f520c3f6.css",
+    "static/js/main.127f2ceb.js"
   ]
 }
