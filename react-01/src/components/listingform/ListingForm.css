@@ -178,6 +178,41 @@
     cursor: wait;
 }
 
+/* PART 14: edit mode inside the product modal - no card border, Cancel + Save side by side */
+.listing-form--edit {
+    padding: 36px 36px 32px;
+    border: none;
+    border-radius: 0;
+}
+
+.listing-form .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.listing-form .form-actions .form-submit {
+    flex: 2;
+    margin-top: 0;
+}
+
+.listing-form .form-cancel {
+    flex: 1;
+    padding: 14px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-card);
+    background-color: var(--color-white);
+    color: var(--color-primary-green);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.listing-form .form-cancel:hover {
+    border-color: var(--color-primary-green);
+}
+
 @keyframes status-in {
     from {
         opacity: 0;
@@ -191,7 +226,8 @@
 }
 
 @media (max-width: 768px) {
-    .listing-form {
+    .listing-form,
+    .listing-form--edit {
         padding: 24px 20px;
     }
 

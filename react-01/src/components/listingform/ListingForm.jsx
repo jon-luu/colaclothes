@@ -15,10 +15,27 @@ const emptyListing = {
     description: "",
 };
 
+// listing values from a product (for the edit form)
+const valuesFrom = (product) => ({
+    name: product.name,
+    brand: product.brand,
+    price: String(product.priceValue),
+    size: product.size,
+    condition: product.condition,
+    category: product.category,
+    description: product.description || "",
+});
+
 // PART 13: form that POSTs a new listing (with its photo) to the server.
 // onAdded gets the product the server sends back, so the page's list can update right away.
-const ListingForm = ({ onAdded }) => {
-    const [values, setValues] = useState(emptyListing);
+// PART 14: with a product passed in, the same form edits that listing with a PUT request instead,
+// and onSaved gets the updated product. In edit mode the photo is optional (same as the server).
+const ListingForm = ({ product, onAdded, onSaved, onCancel }) => {
+    const editing = Boolean(product);
+    // ids start with "edit" in the modal so they never clash with the Sell page form's "item" ids
+    const prefix = editing ? "edit" : "item";
+
+    const [values, setValues] = useState(editing ? valuesFrom(product) : emptyListing);
     const [photo, setPhoto] = useState(null);
     // fields the user has left at least once, so errors don't show while they're still typing the first time
     const [touched, setTouched] = useState({});
@@ -27,7 +44,7 @@ const ListingForm = ({ onAdded }) => {
     // tells the user whether the listing was added: { type: "success" | "error", message }
     const [status, setStatus] = useState(null);
 
-    const errors = validateListing(values, photo);
+    const errors = validateListing(values, photo, !editing);
     const showError = (field) => ((touched[field] || submitted) && errors[field]) || "";
 
     const handleChange = (e) => {
@@ -46,7 +63,7 @@ const ListingForm = ({ onAdded }) => {
     // aria props that connect an input to its error message for screen readers
     const errorProps = (field) => ({
         "aria-invalid": Boolean(showError(field)),
-        "aria-describedby": showError(field) ? `item-${field}-error` : undefined,
+        "aria-describedby": showError(field) ? `${prefix}-${field}-error` : undefined,
     });
 
     const handleSubmit = async (e) => {
@@ -57,7 +74,7 @@ const ListingForm = ({ onAdded }) => {
         // stop here if the browser-side check finds a problem, and jump to the first one
         const problems = Object.keys(errors);
         if (problems.length) {
-            const first = document.getElementById(`item-${problems[0]}`);
+            const first = document.getElementById(`${prefix}-${problems[0]}`);
             if (first) first.focus();
             setStatus({ type: "error", message: `Fix the ${problems.length === 1 ? "highlighted field" : `${problems.length} highlighted fields`} and try again.` });
             return;
@@ -66,24 +83,31 @@ const ListingForm = ({ onAdded }) => {
         // multer on the server reads the photo from form data under the name "img"
         const formData = new FormData();
         Object.entries(values).forEach(([key, value]) => formData.append(key, value.trim()));
-        formData.append("img", photo);
+        // when editing, only send a photo if a new one was picked
+        if (photo) formData.append("img", photo);
 
         setSending(true);
 
         try {
-            const response = await fetch(`${API_URL}/api/products`, {
-                method: "POST",
+            const response = await fetch(editing ? `${API_URL}/api/products/${product.id}` : `${API_URL}/api/products`, {
+                method: editing ? "PUT" : "POST",
                 body: formData,
             });
 
             if (!response.ok) {
                 // Joi / multer message from the server, e.g. "Price must be between $1 and $5,000"
                 const message = await response.text();
-                setStatus({ type: "error", message: message || "The server couldn't add your listing. Try again." });
+                setStatus({ type: "error", message: message || "The server couldn't save your listing. Try again." });
+            } else if (editing) {
+                // 200 from the PUT: hand the updated product back (the modal shows the success message)
+                const updated = await response.json();
+                setSending(false);
+                onSaved(updated);
+                return;
             } else {
-                const product = await response.json();
-                onAdded(product);
-                setStatus({ type: "success", message: `${product.name} is listed! It's now at the top of Latest Listings.` });
+                const added = await response.json();
+                onAdded(added);
+                setStatus({ type: "success", message: `${added.name} is listed! It's now at the top of Latest Listings.` });
 
                 // clear the form for the next item
                 setValues(emptyListing);
@@ -102,10 +126,10 @@ const ListingForm = ({ onAdded }) => {
     const descriptionLength = values.description.trim().length;
 
     return (
-        <form className="listing-form" onSubmit={handleSubmit} noValidate>
+        <form className={editing ? "listing-form listing-form--edit" : "listing-form"} onSubmit={handleSubmit} noValidate>
             <div className="form-head">
-                <h2 className="form-title">Draft Your Listing</h2>
-                <p className="form-desc">Your gear goes live in the shop as soon as you list it.</p>
+                <h2 className="form-title">{editing ? "Edit Listing" : "Draft Your Listing"}</h2>
+                <p className="form-desc">{editing ? "Update anything below. Your current photo stays unless you replace it." : "Your gear goes live in the shop as soon as you list it."}</p>
             </div>
 
             {status && (
@@ -122,12 +146,12 @@ const ListingForm = ({ onAdded }) => {
                 </div>
             )}
 
-            <PhotoUpload photo={photo} onChange={handlePhoto} error={showError("photo")} />
+            <PhotoUpload id={`${prefix}-photo`} photo={photo} onChange={handlePhoto} error={showError("photo")} currentImg={editing ? product.img : ""} />
 
-            <FormField id="item-name" label="Item Title" error={showError("name")}>
+            <FormField id={`${prefix}-name`} label="Item Title" error={showError("name")}>
                 <input
                     className="form-input"
-                    id="item-name"
+                    id={`${prefix}-name`}
                     name="name"
                     type="text"
                     placeholder="e.g., Patagonia Tres 3-in-1 Parka"
@@ -139,10 +163,10 @@ const ListingForm = ({ onAdded }) => {
             </FormField>
 
             <div className="form-row">
-                <FormField id="item-brand" label="Brand" error={showError("brand")}>
+                <FormField id={`${prefix}-brand`} label="Brand" error={showError("brand")}>
                     <input
                         className="form-input"
-                        id="item-brand"
+                        id={`${prefix}-brand`}
                         name="brand"
                         type="text"
                         placeholder="e.g., Patagonia"
@@ -153,12 +177,12 @@ const ListingForm = ({ onAdded }) => {
                     />
                 </FormField>
 
-                <FormField id="item-price" label="Price (USD)" error={showError("price")}>
+                <FormField id={`${prefix}-price`} label="Price (USD)" error={showError("price")}>
                     <div className="price-input-wrap">
                         <span className="price-symbol">$</span>
                         <input
                             className="form-input"
-                            id="item-price"
+                            id={`${prefix}-price`}
                             name="price"
                             type="number"
                             min="1"
@@ -175,8 +199,8 @@ const ListingForm = ({ onAdded }) => {
             </div>
 
             <div className="form-row form-row--3">
-                <FormField id="item-category" label="Category" error={showError("category")}>
-                    <select className="form-select" id="item-category" name="category" value={values.category} onChange={handleChange} onBlur={handleBlur} {...errorProps("category")}>
+                <FormField id={`${prefix}-category`} label="Category" error={showError("category")}>
+                    <select className="form-select" id={`${prefix}-category`} name="category" value={values.category} onChange={handleChange} onBlur={handleBlur} {...errorProps("category")}>
                         <option value="">Choose one</option>
                         {categories.map((category) => (
                             <option key={category.value} value={category.value}>
@@ -186,8 +210,8 @@ const ListingForm = ({ onAdded }) => {
                     </select>
                 </FormField>
 
-                <FormField id="item-condition" label="Condition" error={showError("condition")}>
-                    <select className="form-select" id="item-condition" name="condition" value={values.condition} onChange={handleChange} onBlur={handleBlur} {...errorProps("condition")}>
+                <FormField id={`${prefix}-condition`} label="Condition" error={showError("condition")}>
+                    <select className="form-select" id={`${prefix}-condition`} name="condition" value={values.condition} onChange={handleChange} onBlur={handleBlur} {...errorProps("condition")}>
                         <option value="">Choose one</option>
                         {conditions.map((condition) => (
                             <option key={condition} value={condition}>
@@ -197,10 +221,10 @@ const ListingForm = ({ onAdded }) => {
                     </select>
                 </FormField>
 
-                <FormField id="item-size" label="Size" error={showError("size")}>
+                <FormField id={`${prefix}-size`} label="Size" error={showError("size")}>
                     <input
                         className="form-input"
-                        id="item-size"
+                        id={`${prefix}-size`}
                         name="size"
                         type="text"
                         placeholder="e.g., Size M, 65L"
@@ -212,10 +236,10 @@ const ListingForm = ({ onAdded }) => {
                 </FormField>
             </div>
 
-            <FormField id="item-description" label="Description (optional)" error={showError("description")} hint={`${descriptionLength}/500 characters`}>
+            <FormField id={`${prefix}-description`} label="Description (optional)" error={showError("description")} hint={`${descriptionLength}/500 characters`}>
                 <textarea
                     className="form-textarea"
-                    id="item-description"
+                    id={`${prefix}-description`}
                     name="description"
                     placeholder="Mention fit, materials, any flaws, and what's included..."
                     value={values.description}
@@ -225,9 +249,20 @@ const ListingForm = ({ onAdded }) => {
                 ></textarea>
             </FormField>
 
-            <button className="form-submit" type="submit" disabled={sending}>
-                {sending ? "Listing your gear..." : "List Item"}
-            </button>
+            {editing ? (
+                <div className="form-actions">
+                    <button className="form-cancel" type="button" onClick={onCancel} disabled={sending}>
+                        Cancel
+                    </button>
+                    <button className="form-submit" type="submit" disabled={sending}>
+                        {sending ? "Saving..." : "Save Changes"}
+                    </button>
+                </div>
+            ) : (
+                <button className="form-submit" type="submit" disabled={sending}>
+                    {sending ? "Listing your gear..." : "List Item"}
+                </button>
+            )}
         </form>
     );
 };
