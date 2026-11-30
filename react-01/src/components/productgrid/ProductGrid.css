@@ -12,3 +12,56 @@
 .yarl__slide_captions_container {
     background-color: rgba(20, 32, 10, 0.6);
 }
+
+/* PART 14: "... was deleted." message above the grid */
+.grid-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #b7d7bf;
+    background-color: var(--color-badge-green);
+    color: var(--color-cta-green);
+    animation: grid-notice-in 0.3s ease;
+}
+
+.grid-notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--color-cta-green);
+    color: var(--color-white);
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.grid-notice-text {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.grid-notice-close {
+    padding: 4px 8px;
+    background: none;
+    color: var(--color-cta-green);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+@keyframes grid-notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
