@@ -18,13 +18,14 @@ const lengthBetween = (value, min, max) => {
 };
 
 // returns { fieldName: "message" } for every field that has a problem (empty object = valid)
-export const validateListing = (values, photo) => {
+// photoRequired is false when editing - the server's PUT keeps the current photo if no new one is sent
+export const validateListing = (values, photo, photoRequired = true) => {
     const errors = {};
 
     // checked in the same order as the form, so the first problem gets focus
     // photo: the server's multer settings (required, JPG/PNG/WebP, 5MB max)
     if (!photo) {
-        errors.photo = "Add a photo of your item";
+        if (photoRequired) errors.photo = "Add a photo of your item";
     } else if (!photoTypes.includes(photo.type)) {
         errors.photo = "Photo must be a JPG, PNG, or WebP image";
     } else if (photo.size > maxPhotoSize) {

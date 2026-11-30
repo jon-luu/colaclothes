@@ -56,7 +56,17 @@ const useProducts = (query = "") => {
         setProducts((current) => [...current, formatProduct(product)]);
     };
 
-    return { products, loading, error, retry, addProduct };
+    // PART 14: after a PUT succeeds, swap in the edited product (same spot in the list)
+    const updateProduct = (product) => {
+        setProducts((current) => current.map((p) => (p.id === product._id ? formatProduct(product) : p)));
+    };
+
+    // PART 14: after a DELETE succeeds, take the product out of the list
+    const removeProduct = (id) => {
+        setProducts((current) => current.filter((p) => p.id !== id));
+    };
+
+    return { products, loading, error, retry, addProduct, updateProduct, removeProduct };
 };
 
 export default useProducts;
