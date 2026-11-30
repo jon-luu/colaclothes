@@ -62,8 +62,10 @@
 .product-modal .modal-photo {
     position: relative;
     display: block;
-    min-height: 100%;
-    aspect-ratio: 4 / 5;
+    /* stretches to the info column's height but never wider than its half of the box */
+    width: 100%;
+    min-width: 0;
+    min-height: 480px;
     overflow: hidden;
     background-color: var(--color-badge-bg);
     cursor: zoom-in;
@@ -108,6 +110,7 @@
 
 /* info side scrolls on its own if the description is long */
 .product-modal .modal-info {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -193,6 +196,7 @@
 .product-modal .modal-btn-primary,
 .product-modal .modal-btn-secondary {
     flex: 1;
+    background-color: transparent;
     padding: 13px 16px;
     border-radius: 6px;
     font-weight: 600;
@@ -217,6 +221,149 @@
     color: var(--color-cta-green);
 }
 
+/* PART 14: edit view - the form fills the whole box and scrolls */
+.product-modal .modal-card--form {
+    display: block;
+    overflow-y: auto;
+}
+
+/* success / error message (edit saved, delete failed) */
+.product-modal .modal-notice {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-weight: 600;
+    font-size: 14px;
+    animation: modal-rise 0.25s ease;
+}
+
+.product-modal .modal-notice--success {
+    background-color: var(--color-badge-green);
+    border-color: #b7d7bf;
+    color: var(--color-cta-green);
+}
+
+.product-modal .modal-notice--error {
+    background-color: #fef3f2;
+    border-color: #fecdca;
+    color: #b42318;
+}
+
+/* Edit / Delete row under the main buttons */
+.product-modal .modal-manage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border-card);
+}
+
+.product-modal .manage-label {
+    color: var(--color-text-placeholder);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.product-modal .manage-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.product-modal .manage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-card);
+    background-color: var(--color-white);
+    color: var(--color-primary-green);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.product-modal .manage-btn:hover {
+    border-color: var(--color-primary-green);
+}
+
+.product-modal .manage-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.product-modal .manage-btn--danger {
+    color: #b42318;
+}
+
+.product-modal .manage-btn--danger:hover {
+    border-color: #b42318;
+    background-color: #fef3f2;
+}
+
+/* delete confirmation view */
+.product-modal .modal-confirm {
+    justify-content: center;
+    gap: 12px;
+}
+
+.product-modal .confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #fef3f2;
+}
+
+.product-modal .confirm-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #b42318;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.product-modal .modal-confirm .modal-actions {
+    margin-top: 12px;
+}
+
+.product-modal .modal-btn-danger {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: 6px;
+    background-color: #b42318;
+    color: var(--color-white);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.product-modal .modal-btn-danger:hover {
+    opacity: 0.9;
+}
+
+.product-modal .modal-btn-danger:disabled,
+.product-modal .modal-btn-secondary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 @keyframes modal-rise {
     from {
         opacity: 0;
@@ -239,6 +386,10 @@
     .product-modal .modal-photo {
         min-height: 0;
         aspect-ratio: 4 / 3;
+    }
+
+    .product-modal .modal-info {
+        min-width: 0;
     }
 
     .product-modal .modal-info {
