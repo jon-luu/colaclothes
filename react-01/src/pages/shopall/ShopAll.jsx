@@ -8,7 +8,7 @@ import { shopFilters } from "../../data/content";
 
 const ShopAll = () => {
     // PART 12: every listing comes from the server on Render
-    const { products, loading, error, retry } = useProducts();
+    const { products, loading, error, retry, updateProduct, removeProduct } = useProducts();
     const [sort, setSort] = useState("recent");
 
     // sort a copy so the original list stays in server order ("Most Recent")
@@ -48,7 +48,7 @@ const ShopAll = () => {
                         </div>
                     </div>
 
-                    <ProductGrid products={sortedProducts} loading={loading} error={error} onRetry={retry} />
+                    <ProductGrid products={sortedProducts} loading={loading} error={error} onRetry={retry} onUpdate={updateProduct} onDelete={removeProduct} />
                 </div>
             </section>
         </main>

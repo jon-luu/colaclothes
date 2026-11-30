@@ -9,7 +9,7 @@ import { sellSteps, sellTips } from "../../data/content";
 
 const Sell = () => {
     // PART 13: the listings live in state, so a new listing from the form shows up below right away
-    const { products, loading, error, retry, addProduct } = useProducts();
+    const { products, loading, error, retry, addProduct, updateProduct, removeProduct } = useProducts();
 
     // newest first (the server gives each new listing the next _id)
     const latestListings = [...products].sort((a, b) => b.id - a.id).slice(0, 8);
@@ -62,14 +62,14 @@ const Sell = () => {
                 <div className="latest-head">
                     <div>
                         <h2 className="section-title">Latest Listings</h2>
-                        <p className="latest-desc">The newest gear in the shop. Click any item for details.</p>
+                        <p className="latest-desc">The newest gear in the shop. Click any item for details, or to edit or delete it.</p>
                     </div>
                     <Link className="latest-link" to="/shop">
                         View All Listings
                     </Link>
                 </div>
 
-                <ProductGrid products={latestListings} loading={loading} error={error} onRetry={retry} />
+                <ProductGrid products={latestListings} loading={loading} error={error} onRetry={retry} onUpdate={updateProduct} onDelete={removeProduct} />
             </section>
         </main>
     );
