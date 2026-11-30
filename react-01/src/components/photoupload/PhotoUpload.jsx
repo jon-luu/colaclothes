@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from "react";
 
 // photo picker for the listing form: drag a photo in or browse for one, then see a preview
 // photo is a File (or null) kept in ListingForm's state
-const PhotoUpload = ({ photo, onChange, error }) => {
+// PART 14: when editing, currentImg is the listing's photo on the server - it shows until a new one is picked
+const PhotoUpload = ({ id = "item-photo", photo, onChange, error, currentImg }) => {
     const [preview, setPreview] = useState("");
     const [dragging, setDragging] = useState(false);
     const inputRef = useRef(null);
@@ -44,25 +45,36 @@ const PhotoUpload = ({ photo, onChange, error }) => {
     return (
         <div className="photo-upload">
             <div className="upload-head">
-                <span className="upload-title" id="item-photo-label">
+                <span className="upload-title" id={`${id}-label`}>
                     Photo
                 </span>
                 <p className="upload-desc">A clear, well-lit photo of the front helps your gear sell faster.</p>
             </div>
 
-            {photo ? (
+            {photo || currentImg ? (
                 <div className="upload-preview">
-                    <img className="preview-image" src={preview} alt="Preview of your item" />
+                    <img className="preview-image" src={photo ? preview : currentImg} alt={photo ? "Preview of your new photo" : "Current photo of your item"} />
                     <div className="preview-info">
-                        <p className="preview-name">{photo.name}</p>
-                        <p className="preview-size">{sizeInMB} MB</p>
+                        {photo ? (
+                            <>
+                                <p className="preview-name">{photo.name}</p>
+                                <p className="preview-size">{sizeInMB} MB</p>
+                            </>
+                        ) : (
+                            <>
+                                <p className="preview-name">Current photo</p>
+                                <p className="preview-size">Kept unless you replace it</p>
+                            </>
+                        )}
                         <div className="preview-actions">
-                            <label className="upload-button" htmlFor="item-photo">
+                            <label className="upload-button" htmlFor={id}>
                                 Replace
                             </label>
-                            <button className="preview-remove" type="button" onClick={() => onChange(null)}>
-                                Remove
-                            </button>
+                            {photo && (
+                                <button className="preview-remove" type="button" onClick={() => onChange(null)}>
+                                    {currentImg ? "Keep Current" : "Remove"}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -75,7 +87,7 @@ const PhotoUpload = ({ photo, onChange, error }) => {
                     </svg>
                     <p className="upload-text">Drag your photo here</p>
                     <p className="upload-hint">JPG, PNG, or WebP up to 5MB</p>
-                    <label className="upload-button" htmlFor="item-photo">
+                    <label className="upload-button" htmlFor={id}>
                         Browse Files
                     </label>
                 </div>
@@ -83,17 +95,17 @@ const PhotoUpload = ({ photo, onChange, error }) => {
 
             <input
                 className="upload-input"
-                id="item-photo"
+                id={id}
                 ref={inputRef}
                 type="file"
                 accept="image/jpeg, image/png, image/webp"
-                aria-labelledby="item-photo-label"
-                aria-describedby={error ? "item-photo-error" : undefined}
+                aria-labelledby={`${id}-label`}
+                aria-describedby={error ? `${id}-error` : undefined}
                 onChange={(e) => onChange(e.target.files[0] || null)}
             />
 
             {error && (
-                <p className="form-error upload-error" id="item-photo-error">
+                <p className="form-error upload-error" id={`${id}-error`}>
                     {error}
                 </p>
             )}
